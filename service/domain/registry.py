@@ -132,6 +132,15 @@ def withdraw(db, data):
     return {"model": model, "revision": revision, "state": "withdrawn"}
 
 
+def at_revision(db, model, revision):
+    row = db.execute(
+        "SELECT * FROM appliance_manuals WHERE model=? AND revision=?", (model, revision),
+    ).fetchone()
+    if row is None:
+        return None
+    return {field: row[field] for field in ("model", "revision", "edition", "checksum")} | json.loads(row["content"])
+
+
 def current(db, model):
     row = db.execute("""
         SELECT m.* FROM appliance_manuals m JOIN appliance_publication p USING(model,revision)

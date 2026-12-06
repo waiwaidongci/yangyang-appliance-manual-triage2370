@@ -333,5 +333,234 @@
         "46-BA"
       ]
     }
+  },
+  {
+    "action": "stage_manual",
+    "data": {
+      "model": "45-BA",
+      "revision": 3,
+      "edition": "Retail leaflet revision 3",
+      "sections": [
+        {
+          "section": "panel",
+          "page": "6",
+          "title": "User control panel"
+        },
+        {
+          "section": "support",
+          "page": "9",
+          "title": "Service appointment"
+        },
+        {
+          "section": "loads",
+          "page": "11",
+          "title": "Normal wash loads"
+        }
+      ],
+      "routes": [
+        {
+          "route": "display-loop",
+          "codes": [
+            "E42"
+          ],
+          "terms": [
+            "repeating display code",
+            "屏幕提示重复"
+          ],
+          "start": "code-repeat",
+          "nodes": [
+            {
+              "node": "code-repeat",
+              "kind": "observe",
+              "section": "panel",
+              "question": "display-repeats",
+              "yes": "standby",
+              "no": "go-support"
+            },
+            {
+              "node": "go-support",
+              "kind": "support",
+              "section": "support",
+              "action": "contact-support"
+            },
+            {
+              "node": "standby",
+              "kind": "resolved",
+              "section": "panel"
+            }
+          ]
+        },
+        {
+          "route": "wash-load",
+          "codes": [
+            "E19"
+          ],
+          "terms": [
+            "oversized wet load",
+            "甩干衣物过多"
+          ],
+          "start": "load-size",
+          "nodes": [
+            {
+              "node": "load-size",
+              "kind": "observe",
+              "section": "loads",
+              "question": "large-load",
+              "yes": "recheck",
+              "no": "go-support"
+            },
+            {
+              "node": "recheck",
+              "kind": "ordinary-check",
+              "section": "loads",
+              "action": "check-load"
+            },
+            {
+              "node": "go-support",
+              "kind": "support",
+              "section": "support",
+              "action": "contact-support"
+            }
+          ]
+        },
+        {
+          "route": "steady",
+          "codes": [
+            "E77"
+          ],
+          "terms": [
+            "steady symptom"
+          ],
+          "start": "symptom",
+          "nodes": [
+            {
+              "node": "symptom",
+              "kind": "observe",
+              "section": "panel",
+              "question": "symptom-persists",
+              "yes": "go-support",
+              "no": "standby"
+            },
+            {
+              "node": "go-support",
+              "kind": "support",
+              "section": "support",
+              "action": "contact-support"
+            },
+            {
+              "node": "standby",
+              "kind": "resolved",
+              "section": "panel"
+            }
+          ]
+        }
+      ]
+    },
+    "expect": {
+      "revision": 3
+    }
+  },
+  {
+    "action": "publish_manual",
+    "data": {
+      "model": "45-BA",
+      "revision": 3
+    },
+    "expect": {
+      "revision": 3,
+      "state": "published"
+    }
+  },
+  {
+    "action": "open_callback_ticket",
+    "data": {
+      "ticket": "visit-flip",
+      "model": "45-BA",
+      "fault_code": "E42",
+      "revision": 1
+    },
+    "expect": {
+      "ticket": "visit-flip",
+      "created": true,
+      "open": true
+    }
+  },
+  {
+    "action": "open_callback_ticket",
+    "data": {
+      "ticket": "visit-steady",
+      "model": "45-BA",
+      "fault_code": "E77",
+      "revision": 3
+    },
+    "expect": {
+      "ticket": "visit-steady",
+      "created": true
+    }
+  },
+  {
+    "action": "revisit_candidates",
+    "data": {
+      "model": "45-BA"
+    },
+    "expect": {}
+  },
+  {
+    "action": "open_callback_slot",
+    "data": {
+      "slot": "last-window"
+    },
+    "expect": {
+      "slot": "last-window",
+      "occupied": false,
+      "ticket": null
+    }
+  },
+  {
+    "action": "join_callback_waitlist",
+    "data": {
+      "slot": "last-window",
+      "ticket": "visit-steady",
+      "policy": "foreman"
+    },
+    "expect": {
+      "joined": true
+    }
+  },
+  {
+    "action": "reserve_callback_slot",
+    "data": {
+      "slot": "last-window",
+      "ticket": "visit-flip",
+      "policy": "foreman"
+    },
+    "expect": {
+      "booked": true,
+      "slot": "last-window",
+      "ticket": "visit-flip"
+    }
+  },
+  {
+    "action": "reserve_callback_slot",
+    "data": {
+      "slot": "last-window",
+      "ticket": "visit-flip",
+      "policy": "foreman"
+    },
+    "expect": {
+      "booked": false,
+      "reason": "slot-occupied"
+    }
+  },
+  {
+    "action": "cancel_callback_booking",
+    "data": {
+      "slot": "last-window"
+    },
+    "expect": {
+      "cancelled": true,
+      "promoted_ticket": null,
+      "occupied": false
+    }
   }
 ]

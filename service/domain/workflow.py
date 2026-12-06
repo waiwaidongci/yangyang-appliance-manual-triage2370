@@ -1,10 +1,11 @@
 """Route model-specific appliance observations to verified manual sections."""
-from . import intent, journey, registry, tree
+from . import callback, intent, journey, registry, tree
 
 
 def configure(db):
     registry.configure(db)
     journey.configure(db)
+    callback.configure(db)
 
 
 def model_lookup(db, data):
@@ -155,6 +156,14 @@ ACTIONS = {
     "diagnosis_progress": journey.progress,
     "diagnosis_trace": journey.trace,
     "discard_diagnosis": journey.discard,
+    "open_callback_ticket": callback.open_ticket,
+    "close_callback_ticket": callback.close_ticket,
+    "revisit_candidates": callback.revisit_candidates,
+    "open_callback_slot": callback.open_slot,
+    "reserve_callback_slot": callback.reserve,
+    "join_callback_waitlist": callback.join_waitlist,
+    "cancel_callback_booking": callback.cancel_booking,
+    "callback_slot_status": callback.slot_overview,
 }
 
 REPLAY_ACTIONS = ("register_model", "stage_manual")
